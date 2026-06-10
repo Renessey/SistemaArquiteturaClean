@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: ./backend/Dockerfile
+    container_name: estoque-backend
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+    volumes:
+      - ./backend/data:/app/data
+    networks:
+      - estoque-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: estoque-frontend
+    ports:
+      - "80:80"
+    environment:
+      - VITE_API_URL=http://backend:3000/api
+    depends_on:
+      - backend
+    networks:
+      - estoque-network
+
+networks:
+  estoque-network:
+    driver: bridge

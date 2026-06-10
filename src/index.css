@@ -1,0 +1,252 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light dark;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/*
+  Tailwind v4: o build atual está falhando dentro de `@apply` com utilitários
+  desconhecidos (ex.: px-6). Para deixar o frontend funcionando, definimos
+  classes críticas com CSS puro.
+
+  As demais classes do Tailwind continuam sendo usadas diretamente no JSX
+  (ex.: className="btn-primary ..." substituída pelas classes abaixo).
+*/
+@layer components {
+  .btn-primary {
+    padding: 0.5rem 1.5rem;
+    background: #0ea5e9;
+    color: white;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    transition: all 200ms;
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+  }
+
+  .btn-secondary {
+    padding: 0.5rem 1.5rem;
+    background: #e5e7eb;
+    color: #111827;
+    border-radius: 0.5rem;
+    font-weight: 600;
+  }
+
+  .btn-danger {
+    padding: 0.5rem 1.5rem;
+    background: #ef4444;
+    color: white;
+    border-radius: 0.5rem;
+    font-weight: 600;
+  }
+
+  .btn-success {
+    padding: 0.5rem 1.5rem;
+    background: #22c55e;
+    color: white;
+    border-radius: 0.5rem;
+    font-weight: 600;
+  }
+
+  .btn-sm {
+    padding: 0.25rem 0.75rem;
+    font-size: 0.875rem;
+    border-radius: 0.5rem;
+  }
+
+  .card {
+    background: white;
+    border-radius: 1rem;
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+    transition: box-shadow 200ms;
+    padding: 1.5rem;
+  }
+
+  .input-field {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid #d1d5db;
+    border-radius: 0.5rem;
+    background: white;
+    color: #111827;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .badge-success {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  .badge-warning {
+    background: #fef3c7;
+    color: #a16207;
+  }
+
+  .badge-danger {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+  }
+
+  .modal-content {
+    background: white;
+    border-radius: 1rem;
+    box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+    max-width: 28rem;
+    width: 100%;
+    margin: 0 1rem;
+    animation: slideUp 0.3s ease-out;
+  }
+
+  /* Modal melhorado (compatível com Modal.jsx atualizado) */
+  .modal-content--enhanced {
+    overflow: hidden;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 18px;
+    background: linear-gradient(
+      180deg,
+      rgba(14, 165, 233, 0.12) 0%,
+      rgba(14, 165, 233, 0.04) 100%
+    );
+    border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+  }
+
+  .modal-header-title {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .modal-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.25;
+    word-break: break-word;
+  }
+
+  .modal-close {
+    border: none;
+    border-radius: 12px;
+    padding: 8px 10px;
+    cursor: pointer;
+    color: #475569;
+    background: rgba(148, 163, 184, 0.15);
+    transition: transform 120ms ease, background 120ms ease, color 120ms ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-close:hover {
+    background: rgba(148, 163, 184, 0.25);
+    color: #0f172a;
+    transform: translateY(-1px);
+  }
+
+  .modal-body {
+    padding: 18px;
+    background: #ffffff;
+  }
+
+  .modal-overlay {
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+}
+
+
+body {
+  margin: 0;
+}
+
+#root {
+  width: 100%;
+  margin: 0;
+  text-align: center;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+
+h1,
+h2 {
+  font-family: var(--heading);
+  font-weight: 500;
+  color: var(--text-h);
+}
+
+h1 {
+  font-size: 56px;
+  letter-spacing: -1.68px;
+  margin: 32px 0;
+}
+
+@media (max-width: 1024px) {
+  h1 {
+    font-size: 36px;
+    margin: 20px 0;
+  }
+
+  h2 {
+    font-size: 20px;
+  }
+}
+
+h2 {
+  font-size: 24px;
+  line-height: 118%;
+  letter-spacing: -0.24px;
+  margin: 0 0 8px;
+}
+
+p {
+  margin: 0;
+}
+
+code,
+.counter {
+  font-family: var(--mono);
+  display: inline-flex;
+  border-radius: 4px;
+  color: var(--text-h);
+}
+
+code {
+  font-size: 15px;
+  line-height: 135%;
+  padding: 4px 8px;
+  background: var(--code-bg);
+}
+
