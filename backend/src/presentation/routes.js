@@ -8,13 +8,15 @@ import {
   AdjustStockUseCase
 } from '../application/usecases.js';
 import { ProductController } from './ProductController.js';
-import { SQLiteProductRepository } from '../infrastructure/SQLiteProductRepository.js';
+import { SupabaseProductRepository } from '../infrastructure/SupabaseProductRepository.js';
+
 
 export function setupRoutes(app) {
   const router = express.Router();
   
   // Injeção de Dependência (SOLID: Dependency Inversion)
-  const repository = new SQLiteProductRepository();
+  const repository = new SupabaseProductRepository();
+
   
   const createProductUseCase = new CreateProductUseCase(repository);
   const getProductUseCase = new GetProductUseCase(repository);

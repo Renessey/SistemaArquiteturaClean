@@ -1,5 +1,5 @@
-import { DatabaseConnection } from './src/infrastructure/DatabaseConnection.js';
-import { SQLiteProductRepository } from './src/infrastructure/SQLiteProductRepository.js';
+import { SupabaseProductRepository } from './src/infrastructure/SupabaseProductRepository.js';
+
 import { Product } from './src/domain/Product.js';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -8,7 +8,8 @@ import { v4 as uuidv4 } from 'uuid';
 async function seedDatabase() {
   console.log('🌱 Iniciando seed do banco de dados...');
 
-  const repository = new SQLiteProductRepository();
+  const repository = new SupabaseProductRepository();
+
 
   const products = [
     new Product(
