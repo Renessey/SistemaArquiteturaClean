@@ -1,41 +1,61 @@
 import { useState, useEffect } from 'react';
 import { useNotification } from './NotificationProvider';
+import './ProductForm.css';
 
 export function ProductForm({ onSubmit, loading, initialData = null, onCancel = null }) {
   const { addNotification } = useNotification();
+
   const [formData, setFormData] = useState(
     initialData || {
       name: '',
       description: '',
-      quantity: 0,
-      price: 0,
+      // String vazia para não exibir 0 ao abrir.
+      // Permite digitar valores reais com vírgula (ex.: 35,99).
+      quantity: '',
+      price: '',
     }
   );
+
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (initialData) {
-      setFormData(initialData);
+      // Mantém compatibilidade caso o backend já venha com números.
+      setFormData({
+        ...initialData,
+        quantity: initialData.quantity ?? '',
+        price: initialData.price ?? '',
+      });
       setErrors({});
     }
   }, [initialData]);
 
+  const parseNumeroBR = (valor) => {
+    // Aceita "", números e textos com vírgula.
+    if (valor === '' || valor === null || valor === undefined) return NaN;
+    return Number(String(valor).trim().replace(',', '.'));
+  };
+
   const validateForm = () => {
     const newErrors = {};
 
-    if (!formData.name.trim()) {
+    const nome = String(formData.name ?? '').trim();
+    if (!nome) {
       newErrors.name = 'Nome é obrigatório';
-    } else if (formData.name.trim().length < 3) {
+    } else if (nome.length < 3) {
       newErrors.name = 'Nome deve ter pelo menos 3 caracteres';
     }
 
-    if (formData.price <= 0) {
+    const quantityNumber = parseNumeroBR(formData.quantity);
+    const priceNumber = parseNumeroBR(formData.price);
+
+    if (!Number.isFinite(priceNumber) || priceNumber <= 0) {
       newErrors.price = 'Preço deve ser maior que zero';
     }
 
-    if (formData.quantity < 0) {
-      newErrors.quantity = 'Quantidade não pode ser negativa';
+    if (!Number.isFinite(quantityNumber) || quantityNumber < 0) {
+      newErrors.quantity = 'Quantidade deve ser um número igual ou maior que zero';
     }
 
     setErrors(newErrors);
@@ -44,13 +64,19 @@ export function ProductForm({ onSubmit, loading, initialData = null, onCancel = 
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: name === 'price' || name === 'quantity' ? parseFloat(value) || 0 : value,
-    }));
-    // Limpar erro do campo ao editar
+
+    const isNumericField = name === 'price' || name === 'quantity';
+    if (isNumericField) {
+      // Controlado como string para permitir edição livre ("", "35,99").
+      setFormData((prev) => ({ ...prev, [name]: value }));
+    } else if (name === 'description' || name === 'name') {
+      setFormData((prev) => ({ ...prev, [name]: value }));
+    } else if (name === 'someBoolean') {
+      setFormData((prev) => ({ ...prev, [name]: value === 'true' }));
+    }
+
     if (errors[name]) {
-      setErrors(prev => ({ ...prev, [name]: '' }));
+      setErrors((prev) => ({ ...prev, [name]: '' }));
     }
   };
 
@@ -62,15 +88,22 @@ export function ProductForm({ onSubmit, loading, initialData = null, onCancel = 
       return;
     }
 
+    // Converter vírgula para ponto antes de enviar ao backend.
+    const payload = {
+      ...formData,
+      quantity: parseNumeroBR(formData.quantity),
+      price: parseNumeroBR(formData.price),
+    };
+
     setIsSubmitting(true);
     try {
-      await onSubmit(formData);
+      await onSubmit(payload);
       if (!initialData) {
         setFormData({
           name: '',
           description: '',
-          quantity: 0,
-          price: 0,
+          quantity: '',
+          price: '',
         });
       }
     } catch (error) {
@@ -81,13 +114,14 @@ export function ProductForm({ onSubmit, loading, initialData = null, onCancel = 
     }
   };
 
+  const isBusy = isSubmitting || loading;
+
   return (
-    <div className="w-full">
-      <form onSubmit={handleSubmit} className="space-y-5">
-        {/* Campo Nome */}
-        <div>
-          <label htmlFor="name" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-            Nome do Produto <span className="text-danger-500">*</span>
+    <div className="product-form">
+      <form onSubmit={handleSubmit} className="product-form__form">
+        <div className="product-form__field">
+          <label htmlFor="name" className="product-form__label">
+            Nome do Produto <span className="product-form__required">*</span>
           </label>
           <input
             id="name"
@@ -96,19 +130,18 @@ export function ProductForm({ onSubmit, loading, initialData = null, onCancel = 
             value={formData.name}
             onChange={handleChange}
             placeholder="Ex: Notebook Dell..."
-            className={`input-field ${errors.name ? 'ring-2 ring-danger-500' : ''}`}
-            disabled={isSubmitting || loading}
+            className="product-form__input"
+            disabled={isBusy}
           />
           {errors.name && (
-            <p className="text-danger-500 text-sm font-medium mt-1 flex items-center gap-1">
+            <p className="product-form__error">
               <span>⚠</span> {errors.name}
             </p>
           )}
         </div>
 
-        {/* Campo Descrição */}
-        <div>
-          <label htmlFor="description" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+        <div className="product-form__field">
+          <label htmlFor="description" className="product-form__label">
             Descrição
           </label>
           <textarea
@@ -117,80 +150,81 @@ export function ProductForm({ onSubmit, loading, initialData = null, onCancel = 
             value={formData.description}
             onChange={handleChange}
             placeholder="Descrição detalhada do produto..."
-            className="input-field resize-vertical"
+            className="product-form__textarea"
             rows="3"
-            disabled={isSubmitting || loading}
+            disabled={isBusy}
           />
         </div>
 
-        {/* Quantidade e Preço */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label htmlFor="quantity" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-              Quantidade <span className="text-danger-500">*</span>
+        <div className="product-form__grid">
+          <div className="product-form__field">
+            <label htmlFor="quantity" className="product-form__label">
+              Quantidade <span className="product-form__required">*</span>
             </label>
             <input
               id="quantity"
-              type="number"
+              type="text"
               name="quantity"
               value={formData.quantity}
               onChange={handleChange}
-              min="0"
-              step="1"
-              className={`input-field ${errors.quantity ? 'ring-2 ring-danger-500' : ''}`}
-              disabled={isSubmitting || loading}
+              inputMode="decimal"
+              placeholder="Ex: 10 ou 10,5"
+              className="product-form__input"
+              disabled={isBusy}
             />
             {errors.quantity && (
-              <p className="text-danger-500 text-sm font-medium mt-1">⚠ {errors.quantity}</p>
+              <p className="product-form__error">
+                <span>⚠</span> {errors.quantity}
+              </p>
             )}
           </div>
 
-          <div>
-            <label htmlFor="price" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-              Preço (R$) <span className="text-danger-500">*</span>
+          <div className="product-form__field">
+            <label htmlFor="price" className="product-form__label">
+              Preço (R$) <span className="product-form__required">*</span>
             </label>
             <input
               id="price"
-              type="number"
+              type="text"
               name="price"
               value={formData.price}
               onChange={handleChange}
-              min="0.01"
-              step="0.01"
-              className={`input-field ${errors.price ? 'ring-2 ring-danger-500' : ''}`}
-              disabled={isSubmitting || loading}
+              inputMode="decimal"
+              placeholder="Ex: 99,90"
+              className="product-form__input"
+              disabled={isBusy}
             />
             {errors.price && (
-              <p className="text-danger-500 text-sm font-medium mt-1">⚠ {errors.price}</p>
+              <p className="product-form__error">
+                <span>⚠</span> {errors.price}
+              </p>
             )}
           </div>
         </div>
 
-        {/* Botões de Ação */}
-        <div className="flex gap-3 pt-4">
-          <button
-            type="submit"
-            disabled={isSubmitting || loading}
-            className="btn-primary flex-1 flex items-center justify-center gap-2"
-          >
-            {isSubmitting || loading ? (
+        <div className="product-form__actions">
+          <button type="submit" disabled={isBusy} className="product-form__submit">
+            {isBusy ? (
               <>
-                <span className="animate-spin">⟳</span>
+                <span className="product-form__spinner" aria-hidden="true">
+                  ⟳
+                </span>
                 {initialData ? 'Atualizando...' : 'Criando...'}
               </>
             ) : (
               <>
-                <span>{initialData ? '✎' : '+'}</span>
+                <span aria-hidden="true">{initialData ? '✎' : '+'}</span>
                 {initialData ? 'Atualizar' : 'Criar Produto'}
               </>
             )}
           </button>
+
           {onCancel && (
             <button
               type="button"
               onClick={onCancel}
-              disabled={isSubmitting || loading}
-              className="btn-secondary flex-1"
+              disabled={isBusy}
+              className="product-form__cancel"
             >
               Cancelar
             </button>
@@ -200,3 +234,4 @@ export function ProductForm({ onSubmit, loading, initialData = null, onCancel = 
     </div>
   );
 }
+

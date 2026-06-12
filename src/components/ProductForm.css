@@ -1,0 +1,187 @@
+/*
+  Estilos puros para o componente ProductForm.
+  Objetivo: substituir classes do Tailwind por CSS moderno, responsivo e consistente.
+*/
+
+:root {
+  --pf-bg: rgba(255, 255, 255, 0.85);
+  --pf-text: #0f172a;
+  --pf-muted: rgba(15, 23, 42, 0.72);
+  --pf-border: rgba(15, 23, 42, 0.14);
+  --pf-primary: #0ea5e9;
+  --pf-primary-2: #0284c7;
+  --pf-danger: #ef4444;
+}
+
+.product-form {
+  width: 100%;
+}
+
+.product-form__form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.product-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.product-form__label {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--pf-muted);
+}
+
+.product-form__required {
+  color: var(--pf-danger);
+  font-weight: 800;
+}
+
+.product-form__input,
+.product-form__textarea {
+  appearance: none;
+  -moz-appearance: textfield;
+}
+
+.product-form__input[type='number'] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.product-form__input[type='number']::-webkit-outer-spin-button,
+.product-form__input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.product-form__input,
+.product-form__textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(15, 23, 42, 0.18);
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--pf-text);
+  outline: none;
+  transition: box-shadow 160ms ease, border-color 160ms ease, transform 80ms ease;
+  font-size: 14.5px;
+}
+
+.product-form__textarea {
+  resize: vertical;
+  min-height: 92px;
+}
+
+.product-form__input:focus,
+.product-form__textarea:focus {
+  border-color: rgba(14, 165, 233, 0.6);
+  box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.18);
+}
+
+.product-form__input[disabled],
+.product-form__textarea[disabled] {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.product-form__error {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--pf-danger);
+  background: rgba(239, 68, 68, 0.10);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  border-radius: 12px;
+  padding: 8px 10px;
+}
+
+.product-form__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 768px) {
+  .product-form__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.product-form__actions {
+  display: flex;
+  gap: 12px;
+  padding-top: 6px;
+}
+
+.product-form__submit,
+.product-form__cancel {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 80ms ease, box-shadow 160ms ease, background 160ms ease, border-color 160ms ease;
+  user-select: none;
+}
+
+.product-form__submit {
+  background: linear-gradient(90deg, var(--pf-primary), var(--pf-primary-2));
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(2, 132, 199, 0.28);
+}
+
+.product-form__submit:hover {
+  box-shadow: 0 14px 30px rgba(2, 132, 199, 0.34);
+}
+
+.product-form__submit:active {
+  transform: translateY(1px);
+}
+
+.product-form__cancel {
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--pf-text);
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+.product-form__cancel:hover {
+  border-color: rgba(14, 165, 233, 0.45);
+  box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.12);
+}
+
+.product-form__submit:disabled,
+.product-form__cancel:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Indicador de carregamento (substitui animate-spin do Tailwind) */
+.product-form__spinner {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: product-form-spin 0.7s linear infinite;
+}
+
+@keyframes product-form-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+

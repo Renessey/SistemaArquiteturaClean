@@ -96,7 +96,7 @@ export default function App() {
     <div className="app-container">
       <header className="app-header">
         <div className="app-header-content">
-          <h1 className="app-title">📦 Sistema de Estoque</h1>
+          <h1 className="app-title">Sistema de Estoque</h1>
           <div className="app-status-badge">
             <span
               className="app-status-dot"

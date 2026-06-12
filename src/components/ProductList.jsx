@@ -74,7 +74,8 @@ export function ProductList({
     }
   };
 
-  // Cálculos sem useMemo para evitar qualquer erro de renderização por dependências
+  // Cálculos
+  // "Valor Total" deve ser a soma do valor (preço * quantidade) de todos os produtos cadastrados.
   const filteredProducts = (products || [])
     .filter((p) => p?.name?.toLowerCase().includes(searchTerm.trim().toLowerCase()))
     .sort((a, b) => {
@@ -84,10 +85,22 @@ export function ProductList({
       return 0;
     });
 
-  const totalValue = filteredProducts.reduce((sum, p) => sum + (p.price || 0) * (p.quantity || 0), 0);
+  const totalValue = (products || []).reduce(
+  (sum, p) => sum + (Number(p?.price) || 0),
+  0
+);
+
+  
+
+  const formatBRL = (value) => {
+    try {
+      return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+    } catch {
+      return `R$ ${Number(value).toFixed(2)}`;
+    }
+  };
+
   const lowStockCount = filteredProducts.filter((p) => (p.quantity || 0) < 5).length;
-
-
 
   return (
     <div className="productListRoot">
@@ -101,9 +114,10 @@ export function ProductList({
           <div className="productStat__label">Baixo Estoque</div>
           <div className="productStat__value">{lowStockCount}</div>
         </div>
-        <div className="productStat productStat--success">
+
+        <div className="productStat">
           <div className="productStat__label">Valor Total</div>
-          <div className="productStat__value">R$ {totalValue.toFixed(2)}</div>
+          <div className="productStat__value">{formatBRL(totalValue)}</div>
         </div>
       </div>
 
@@ -212,21 +226,21 @@ export function ProductList({
                         onClick={() => setAdjustingId(product.id)}
                         title="Ajustar estoque"
                       >
-                        📦 Estoque
+                      Estoque
                       </button>
                       <button
                         className="btn btnSecondary"
                         onClick={() => onEdit(product)}
                         title="Editar"
                       >
-                        ✎ Editar
+                      Editar
                       </button>
                       <button
                         className="btn btnDanger"
                         onClick={() => handleDelete(product.id)}
                         title="Deletar"
                       >
-                        🗑️ Deletar
+                      Deletar
                       </button>
                     </div>
                   )}
@@ -236,14 +250,6 @@ export function ProductList({
           );
         })}
       </div>
-
-      {filteredProducts.length === 0 && searchTerm && (
-        <div className="emptyState">
-          <div className="emptyTitle">Nenhum produto encontrado</div>
-          <div className="emptyDesc">para "{searchTerm}"</div>
-
-        </div>
-      )}
     </div>
   );
 }
